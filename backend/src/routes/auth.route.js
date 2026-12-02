@@ -3,7 +3,8 @@ import validate from "../middlewares/validate.middleware.js";
 
 //Controllers imports
 import { 
-    registerUser 
+    registerUser,
+    verifyEmail
 } from "../controllers/auth.controller.js";
 
 
@@ -21,11 +22,11 @@ authRouter.post("/register",
 );
 
 //Email Verification (OTP) API: /api/auth/verify-email
-authRouter.post("/verify-email");
+authRouter.post("/verify-email", verifyEmail);
 
 
 //Resend OTP to specified email API: /api/auth/resend-otp
-authRouter.post("/resend-otp");
+// authRouter.post("/resend-otp");
 
 
 

@@ -1,4 +1,5 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
+import crypto from "crypto";
 
 const emailVerificationSchema = new mongoose.Schema({
   user: {
@@ -11,7 +12,7 @@ const emailVerificationSchema = new mongoose.Schema({
     default: null,
   },
   expiresAt: {
-    type: String,
+    type: Date,
     default: null,
   },
   attempts: {
@@ -19,3 +20,23 @@ const emailVerificationSchema = new mongoose.Schema({
     default: 0,
   },
 });
+
+emailVerificationSchema.pre("save", async function () {
+  if (!this.isModified("otpHash") || !this.otpHash) return;
+  return (this.otpHash = crypto
+    .createHash("sha256")
+    .update(this.otpHash)
+    .digest("hex"));
+});
+
+emailVerificationSchema.index(
+  { user: 1 },
+  { unique: true }
+);
+
+const emailVerificationModel = mongoose.model(
+  "Verification",
+  emailVerificationSchema,
+);
+
+export default emailVerificationModel;
