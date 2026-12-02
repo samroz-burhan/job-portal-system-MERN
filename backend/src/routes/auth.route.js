@@ -14,11 +14,20 @@ import {
 
 const authRouter = Router();
 
-authRouter.post(
-    "/register", 
+//User Registeration API: /api/auth/register
+authRouter.post("/register", 
     validate(registerSchema),
     registerUser
 );
+
+//Email Verification (OTP) API: /api/auth/verify-email
+authRouter.post("/verify-email");
+
+
+//Resend OTP to specified email API: /api/auth/resend-otp
+authRouter.post("/resend-otp");
+
+
 
 
 export default authRouter;
