@@ -1,30 +1,30 @@
 import userModel from "../models/user.model.js";
-import sanitize from "mongo-sanitize";
+import AppError from "../utils/AppError.js";
 
 /**
  * - Create an account
- * - API: POST /api/auth/accounts
+ * - API: POST /api/auth/register
  */
 
 export const registerUser = async (req, res) => {
-  const {
+  const { fullName, email, password, role, termsAccepted } = req.body;
+
+  const isUserAlreadyExists = await userModel.findOne({ email });
+  if (isUserAlreadyExists) {
+    throw new AppError("User already exists with this email", 409);
+  }
+
+  const user = await userModel.create({
     fullName,
     email,
     password,
     role,
     termsAccepted,
-    isVerified,
-  } = req.body;
+  });
 
   return res.status(201).json({
-    message: "API working properly",
-    user: {
-      fullName,
-      email,
-      password,
-      role,
-      termsAccepted,
-      isVerified,
-    },
+    success: true,
+    message: "User registered successfully",
+    user: user.toPublicJSON()
   });
 };

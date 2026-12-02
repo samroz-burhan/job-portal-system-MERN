@@ -111,6 +111,19 @@ userSchema.methods.comparePassword = async function (enteredPassword) {
   return bcrypt.compare(enteredPassword, this.password);
 };
 
+//JSON DATA CREATION
+userSchema.methods.toPublicJSON = function () {
+  return {
+    id: this._id,
+    fullName: this.fullName,
+    email: this.email,
+    role: this.role,
+    termsAccepted: this.termsAccepted,
+    isVerified: this.isVerified,
+    createdAt: this.createdAt,
+  };
+}
+
 const userModel = mongoose.model("User", userSchema);
 
 export default userModel;

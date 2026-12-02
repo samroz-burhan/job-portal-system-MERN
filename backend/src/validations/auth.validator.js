@@ -32,7 +32,6 @@ export const registerSchema = z.object({
 
 // LOGIN VALIDATION
 export const loginSchema = z.object({
-
     email: z
         .string()
         .trim()
