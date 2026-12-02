@@ -39,7 +39,7 @@ const jobSchema = new mongoose.Schema({
   },
 
   //COMPANY REFERENCE
-  conpany: {
+  company: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Company",
     required: true,
