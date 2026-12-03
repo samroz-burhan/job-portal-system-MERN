@@ -5,7 +5,8 @@ import validate from "../middlewares/validate.middleware.js";
 import { 
     registerUserController,
     verifyEmailController,
-    resendOtpController
+    resendOtpController,
+    loginController
 } from "../controllers/auth.controller.js";
 
 
@@ -13,7 +14,8 @@ import {
 import { 
     registerSchema,
     verifyEmailSchema,
-    resendOtpSchema
+    resendOtpSchema,
+    loginSchema
 } from "../validations/auth.validator.js";
 
 const authRouter = Router();
@@ -35,6 +37,12 @@ authRouter.post("/verify-email",
 authRouter.post("/resend-otp",
     validate(resendOtpSchema), 
     resendOtpController
+);
+
+//Login (Sign user in) API: /api/auth/login
+authRouter.post("/login",
+    validate(loginSchema), 
+    loginController
 );
 
 

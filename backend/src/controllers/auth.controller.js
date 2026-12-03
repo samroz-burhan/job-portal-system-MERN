@@ -126,3 +126,32 @@ export const resendOtpController = async (req, res) => {
     message: "A new verification code has been sent to your email.",
   });
 };
+
+/**
+ * - Login (Sign user in)
+ * - API: POST /api/auth/login
+ */
+
+export const loginController = async (req, res) => {
+
+  const { email, password } = req.body;
+  
+  const user = await userModel.findOne({ email }).select("+password");
+
+  if(!user) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  const isPasswordValid = await user.comparePassword(password);
+
+  if(!isPasswordValid) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  if(!user.isVerified) {
+    throw new AppError("Please verify your email before logging in", 403);
+  }
+
+  
+
+}
