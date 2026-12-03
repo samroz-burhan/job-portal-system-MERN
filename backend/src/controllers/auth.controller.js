@@ -2,6 +2,7 @@ import userModel from "../models/user.model.js";
 import emailVerificationModel from "../models/emailVerification.model.js";
 import AppError from "../utils/AppError.js";
 import sendVerificationOTP from "../utils/sendVerificationOtp.js";
+import { verifyOTP } from "../utils/otp.js";
 
 /**
  * - Create an account
@@ -54,11 +55,42 @@ export const verifyEmail = async (req, res) => {
     throw new AppError("Email already verified");
   }
 
-  const verification = await emailVerificationModel({
+  const verification = await emailVerificationModel.findOne({
     user: user._id
   });
 
   if (!verification) {
     throw new AppError("Verification record not found. Please request a new OTP.", 404);
   }
+
+  if (verification.expiresAt <= new Date) {
+    throw new AppError("OTP has expired. Please request a new one.", 400);
+  }
+
+  if(verification.attempts >= 5) {
+    throw new AppError("Maximum OTP attempts exceeded. Please request a new OTP.", 429);
+  }
+
+  //verifying OTP
+  const isValidOTP = verifyOTP(otp, verification.otpHash);
+  
+  if(!isValidOTP) {
+    verification.attempts += 1;
+    await verification.save();
+    throw new AppError("Invalid verification code", 400);
+  }
+
+  //if verified
+  user.isVerified = true;
+  await user.save();
+
+  //Delete OTP record
+  await emailVerificationModel.deleteOne({
+    _id: verification._id
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Email verified successfully!",
+  });
 }

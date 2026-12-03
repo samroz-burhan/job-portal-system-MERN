@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 export function generateOTP(length = 6) {
   const digits = "0123456789";
@@ -13,7 +13,9 @@ export function generateOTP(length = 6) {
 }
 
 export function hashOTP(otp) {
-  return createHmac("sha256", process.env.OTP_SECRET).update(otp).digest("hex");
+  return createHmac("sha256", process.env.OTP_SECRET_KEY)
+    .update(otp)
+    .digest("hex");
 }
 
 export function getOTPHtml(otp) {
