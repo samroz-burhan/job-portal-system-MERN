@@ -22,7 +22,9 @@ authRouter.post("/register",
 );
 
 //Email Verification (OTP) API: /api/auth/verify-email
-authRouter.post("/verify-email", verifyEmail);
+authRouter.post("/verify-email", 
+    verifyEmail
+);
 
 
 //Resend OTP to specified email API: /api/auth/resend-otp

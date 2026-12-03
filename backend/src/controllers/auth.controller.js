@@ -1,6 +1,7 @@
 import userModel from "../models/user.model.js";
 import emailVerificationModel from "../models/emailVerification.model.js";
 import AppError from "../utils/AppError.js";
+import sendVerificationOTP from "../utils/sendVerificationOtp.js";
 
 /**
  * - Create an account
@@ -11,6 +12,7 @@ export const registerUser = async (req, res) => {
   const { fullName, email, password, role, termsAccepted } = req.body;
 
   const isUserAlreadyExists = await userModel.findOne({ email });
+  
   if (isUserAlreadyExists) {
     throw new AppError("User already exists with this email", 409);
   }
@@ -24,11 +26,12 @@ export const registerUser = async (req, res) => {
     termsAcceptedAt: new Date(),
   });
 
-  
+  //sending verification code to user (./services/sendVerificationOtp.js)
+  await sendVerificationOTP(user);
 
   return res.status(201).json({
     success: true,
-    message: "User registered successfully",
+    message: "Almost done! Please verify your email to complete your registration.",
     user: user.toPublicJSON()
   });
 };
