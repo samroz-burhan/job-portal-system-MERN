@@ -1,8 +1,16 @@
+import mongoose from "mongoose";
+import jwt from "jsonwebtoken"
 import userModel from "../models/user.model.js";
 import emailVerificationModel from "../models/emailVerification.model.js";
+import sessionModel from "../models/session.model.js";
 import AppError from "../utils/AppError.js";
 import sendVerificationOTP from "../utils/sendVerificationOtp.js";
 import { verifyOTP } from "../utils/otp.js";
+import {
+  generateAccessToken,
+  generateRefreshToken,
+} from "../utils/signJwts.js";
+import { hashToken } from "../utils/hashJwts.js";
 
 /**
  * - Create an account
@@ -133,25 +141,60 @@ export const resendOtpController = async (req, res) => {
  */
 
 export const loginController = async (req, res) => {
-
   const { email, password } = req.body;
-  
+
   const user = await userModel.findOne({ email }).select("+password");
 
-  if(!user) {
+  if (!user) {
     throw new AppError("Invalid email or password", 401);
   }
 
   const isPasswordValid = await user.comparePassword(password);
 
-  if(!isPasswordValid) {
+  if (!isPasswordValid) {
     throw new AppError("Invalid email or password", 401);
   }
 
-  if(!user.isVerified) {
+  if (!user.isVerified) {
     throw new AppError("Please verify your email before logging in", 403);
   }
 
-  
+  // Generate a session ID
+  const sessionId = new mongoose.Types.ObjectId();
 
-}
+  // Generate both tokens
+  const refreshToken = generateRefreshToken(sessionId, user._id);
+  const accessToken = generateAccessToken(sessionId, user._id);
+
+  // Hash the refresh token
+  const refreshTokenHash = hashToken(refreshToken);
+
+  // Get refresh token expiration
+  const decodedToken = jwt.decode(refreshToken);
+  const expiresAt = new Date(decodedToken.exp * 1000);
+
+  // Store the session
+  await sessionModel.create({
+    _id: sessionId,
+    user: user._id,
+    refreshTokenHash,
+    ip: req.ip || null,
+    userAgent: req.get("user-agent") || null,
+    expiresAt,
+  });
+
+  res.cookie('refresh-token', refreshToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'Strict',
+    maxAge: 7 * 24 * 60 * 60 * 1000 // 7 Days
+  })
+
+  res.status(200).json({
+    message: "User logged in successfully",
+    accessToken,
+  })
+
+};
+
+
