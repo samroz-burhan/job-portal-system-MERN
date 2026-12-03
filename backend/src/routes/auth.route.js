@@ -4,7 +4,8 @@ import validate from "../middlewares/validate.middleware.js";
 //Controllers imports
 import { 
     registerUserController,
-    verifyEmailController
+    verifyEmailController,
+    resendOtpController
 } from "../controllers/auth.controller.js";
 
 

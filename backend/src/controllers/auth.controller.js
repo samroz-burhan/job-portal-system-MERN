@@ -13,7 +13,7 @@ export const registerUserController = async (req, res) => {
   const { fullName, email, password, role, termsAccepted } = req.body;
 
   const isUserAlreadyExists = await userModel.findOne({ email });
-  
+
   if (isUserAlreadyExists) {
     throw new AppError("User already exists with this email", 409);
   }
@@ -32,8 +32,9 @@ export const registerUserController = async (req, res) => {
 
   return res.status(201).json({
     success: true,
-    message: "Almost done! Please verify your email to complete your registration.",
-    user: user.toPublicJSON()
+    message:
+      "Almost done! Please verify your email to complete your registration.",
+    user: user.toPublicJSON(),
   });
 };
 
@@ -44,37 +45,43 @@ export const registerUserController = async (req, res) => {
 
 export const verifyEmailController = async (req, res) => {
   const { email, otp } = req.body;
-  
+
   const user = await userModel.findOne({ email });
 
-  if(!user) {
+  if (!user) {
     throw new AppError("User not found", 404);
   }
 
-  if(user.isVerified) {
-    throw new AppError("Email already verified");
+  if (user.isVerified) {
+    throw new AppError("Email already verified", 400);
   }
 
   const verification = await emailVerificationModel.findOne({
-    user: user._id
+    user: user._id,
   });
 
   if (!verification) {
-    throw new AppError("Verification record not found. Please request a new OTP.", 404);
+    throw new AppError(
+      "Verification record not found. Please request a new OTP.",
+      404,
+    );
   }
 
   if (verification.expiresAt <= new Date()) {
     throw new AppError("OTP has expired. Please request a new one.", 400);
   }
 
-  if(verification.attempts >= 5) {
-    throw new AppError("Maximum OTP attempts exceeded. Please request a new OTP.", 429);
+  if (verification.attempts >= 5) {
+    throw new AppError(
+      "Maximum OTP attempts exceeded. Please request a new OTP.",
+      429,
+    );
   }
 
   //verifying OTP
   const isValidOTP = verifyOTP(otp, verification.otpHash);
 
-  if(!isValidOTP) {
+  if (!isValidOTP) {
     verification.attempts += 1;
     await verification.save();
     throw new AppError("Invalid verification code", 400);
@@ -86,14 +93,14 @@ export const verifyEmailController = async (req, res) => {
 
   //Delete OTP record
   await emailVerificationModel.deleteOne({
-    _id: verification._id
+    _id: verification._id,
   });
 
   return res.status(200).json({
     success: true,
     message: "Email verified successfully!",
   });
-}
+};
 
 /**
  * - Resend otp for Email Verification
@@ -101,5 +108,21 @@ export const verifyEmailController = async (req, res) => {
  */
 
 export const resendOtpController = async (req, res) => {
+  const { email } = req.body;
 
-}
+  const user = await userModel.findOne({ email });
+  if (!user) {
+    throw new AppError("User not found!", 404);
+  }
+
+  if (user.isVerified) {
+    throw new AppError("Email already verified", 400);
+  }
+
+  await sendVerificationOTP(user);
+
+  return res.status(200).json({
+    success: true,
+    message: "A new verification code has been sent to your email.",
+  });
+};
