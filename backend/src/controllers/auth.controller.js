@@ -9,7 +9,7 @@ import { verifyOTP } from "../utils/otp.js";
  * - API: POST /api/auth/register
  */
 
-export const registerUser = async (req, res) => {
+export const registerUserController = async (req, res) => {
   const { fullName, email, password, role, termsAccepted } = req.body;
 
   const isUserAlreadyExists = await userModel.findOne({ email });
@@ -42,7 +42,7 @@ export const registerUser = async (req, res) => {
  * - API: POST /api/auth/verify-email
  */
 
-export const verifyEmail = async (req, res) => {
+export const verifyEmailController = async (req, res) => {
   const { email, otp } = req.body;
   
   const user = await userModel.findOne({ email });
@@ -63,7 +63,7 @@ export const verifyEmail = async (req, res) => {
     throw new AppError("Verification record not found. Please request a new OTP.", 404);
   }
 
-  if (verification.expiresAt <= new Date) {
+  if (verification.expiresAt <= new Date()) {
     throw new AppError("OTP has expired. Please request a new one.", 400);
   }
 
@@ -73,7 +73,7 @@ export const verifyEmail = async (req, res) => {
 
   //verifying OTP
   const isValidOTP = verifyOTP(otp, verification.otpHash);
-  
+
   if(!isValidOTP) {
     verification.attempts += 1;
     await verification.save();
@@ -93,4 +93,13 @@ export const verifyEmail = async (req, res) => {
     success: true,
     message: "Email verified successfully!",
   });
+}
+
+/**
+ * - Resend otp for Email Verification
+ * - API: POST /api/auth/resend-otp
+ */
+
+export const resendOtpController = async (req, res) => {
+
 }

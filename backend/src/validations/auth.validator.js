@@ -29,7 +29,6 @@ export const registerSchema = z.object({
 
 }).strict();
 
-
 // LOGIN VALIDATION
 export const loginSchema = z.object({
     email: z
@@ -41,5 +40,29 @@ export const loginSchema = z.object({
     password: z
         .string()
         .min(1, "Password is required"),
+
+}).strict();
+
+// VERIFICATION OTP VALIDATION
+export const verifyEmailSchema = z.object({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .email("Please provide a valid email"),
+
+    otp: z
+        .string()
+        .regex(/^\d{6}$/, "OTP must be exactly 6 digits"),
+
+}).strict();
+
+// RESEND OTP VALIDATION
+export const resendOtpSchema = z.object({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .email("Please provide a valid email"),
 
 }).strict();

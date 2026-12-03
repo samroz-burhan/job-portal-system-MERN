@@ -3,14 +3,16 @@ import validate from "../middlewares/validate.middleware.js";
 
 //Controllers imports
 import { 
-    registerUser,
-    verifyEmail
+    registerUserController,
+    verifyEmailController
 } from "../controllers/auth.controller.js";
 
 
 //Zod Schema Imports
 import { 
-    registerSchema 
+    registerSchema,
+    verifyEmailSchema,
+    resendOtpSchema
 } from "../validations/auth.validator.js";
 
 const authRouter = Router();
@@ -18,17 +20,21 @@ const authRouter = Router();
 //User Registeration API: /api/auth/register
 authRouter.post("/register", 
     validate(registerSchema),
-    registerUser
+    registerUserController
 );
 
 //Email Verification (OTP) API: /api/auth/verify-email
-authRouter.post("/verify-email", 
-    verifyEmail
+authRouter.post("/verify-email",
+    validate(verifyEmailSchema), 
+    verifyEmailController
 );
 
 
 //Resend OTP to specified email API: /api/auth/resend-otp
-// authRouter.post("/resend-otp");
+authRouter.post("/resend-otp",
+    validate(resendOtpSchema), 
+    resendOtpController
+);
 
 
 
