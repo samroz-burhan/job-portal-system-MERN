@@ -11,6 +11,8 @@ import {
   refreshTokenController,
   logoutController,
   changePasswordController,
+  forgotPasswordController,
+  resetPasswordController
 } from "../controllers/auth.controller.js";
 
 //Zod Schema Imports
@@ -20,6 +22,7 @@ import {
   resendOtpSchema,
   loginSchema,
   changePasswordSchema,
+  forgotPasswordSchema
 } from "../validations/auth.validator.js";
 
 const authRouter = Router();
@@ -49,5 +52,10 @@ authRouter.post("/logout", logoutController);
 // Change Password API: /api/auth/change-password
 authRouter.patch("/change-password", authenticate, validate(changePasswordSchema), changePasswordController);
 
+// Forgot password API: /api/auth/forgot-password
+authRouter.post("/forgot-password", validate(forgotPasswordSchema), forgotPasswordController);
+
+// Reset password API: /api/auth/reset-password
+authRouter.post("/reset-password", validate(forgotPasswordSchema), resetPasswordController);
 
 export default authRouter;

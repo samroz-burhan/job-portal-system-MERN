@@ -1,33 +1,39 @@
-
 import mongoose from "mongoose";
 
-const emailVerificationSchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
-    unique: true,
-  },
+const emailVerificationSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
-  otpHash: {
-    type: String,
-    required: true,
-  },
-  
-  expiresAt: {
-    type: Date,
-    required: true,
-    expires: 0,
-  },
+    otpHash: {
+      type: String,
+      required: true,
+    },
 
-  attempts: {
-    type: Number,
-    default: 0,
+    purpose: {
+      type: String,
+      enum: ["email-verification", "password-reset"],
+      required: true,
+    },
+
+    expiresAt: {
+      type: Date,
+      required: true,
+    },
   },
-});
+  {
+    timestamps: true,
+  }
+);
+
+// Efficient lookup by user and OTP purpose
+emailVerificationSchema.index({ user: 1, purpose: 1 });
 
 const emailVerificationModel = mongoose.model(
-  "Verification",
+  "EmailVerification",
   emailVerificationSchema
 );
 

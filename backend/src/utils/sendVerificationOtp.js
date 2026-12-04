@@ -6,25 +6,27 @@ async function sendVerificationOTP(user) {
   const otp = generateOTP();
   const otpHash = hashOTP(otp);
 
-  // Remove any previous verification record
+  // Remove previous email verification OTP
   await emailVerificationModel.deleteMany({
-    user: user._id
-  })
+    user: user._id,
+    purpose: "email-verification",
+  });
 
-  // Saves new verificaiton record
+  // Save new email verification OTP
   await emailVerificationModel.create({
     user: user._id,
     otpHash,
-    expiresAt: new Date(Date.now() + 5 * 60 * 1000)
+    purpose: "email-verification",
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   });
 
+  // Send OTP to user's email
   await sendEmail(
     user.email,
     "Verify your Email",
     `Your OTP is ${otp}`,
     getOTPHtml(otp)
   );
-
 }
 
 export default sendVerificationOTP;

@@ -5,6 +5,7 @@ import emailVerificationModel from "../models/emailVerification.model.js";
 import sessionModel from "../models/session.model.js";
 import AppError from "../utils/AppError.js";
 import sendVerificationOTP from "../utils/sendVerificationOtp.js";
+import sendPasswordResetOTP from "../utils/sendPasswordResetOtp.js";
 import { verifyOTP } from "../utils/otp.js";
 import {
   generateAccessToken,
@@ -353,3 +354,31 @@ export const changePasswordController = async (req, res) => {
     message: "Password changed successfully. Please log in again.",
   });
 };
+
+/**
+ * - Forgot password
+ * - API: POST /api/auth/forgot-password
+ */
+
+export const forgotPasswordController = async (req, res) => {
+  const { email } = req.body;
+  const user = await userModel.findOne({ email });
+
+  if(user && user.isVerified) {
+    await sendPasswordResetOTP(user); 
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "A password reset OTP has been sent!"
+  })
+}
+
+/**
+ * - Reset password (called after forgot password)
+ * - API: POST /api/auth/forgot-password
+ */
+
+export const resetPasswordController = async (req, res) => {
+  
+}
