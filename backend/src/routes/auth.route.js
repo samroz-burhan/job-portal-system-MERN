@@ -6,7 +6,9 @@ import {
     registerUserController,
     verifyEmailController,
     resendOtpController,
-    loginController
+    loginController,
+    refreshTokenController,
+    logoutController
 } from "../controllers/auth.controller.js";
 
 
@@ -20,30 +22,39 @@ import {
 
 const authRouter = Router();
 
-//User Registeration API: /api/auth/register
+// User Registeration API: /api/auth/register
 authRouter.post("/register", 
     validate(registerSchema),
     registerUserController
 );
 
-//Email Verification (OTP) API: /api/auth/verify-email
+// Email Verification (OTP) API: /api/auth/verify-email
 authRouter.post("/verify-email",
     validate(verifyEmailSchema), 
     verifyEmailController
 );
 
 
-//Resend OTP to specified email API: /api/auth/resend-otp
+// Resend OTP to specified email API: /api/auth/resend-otp
 authRouter.post("/resend-otp",
     validate(resendOtpSchema), 
     resendOtpController
 );
 
-//Login (Sign user in) API: /api/auth/login
+// Login (Sign user in) API: /api/auth/login
 authRouter.post("/login",
     validate(loginSchema), 
     loginController
 );
+
+// Refresh token rotation API: /api/auth/refresh
+authRouter.post("/refresh", 
+    refreshTokenController
+);
+
+authRouter.post("/logout",
+    logoutController
+)
 
 
 

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import jwt from "jsonwebtoken"
+import jwt from "jsonwebtoken";
 import userModel from "../models/user.model.js";
 import emailVerificationModel from "../models/emailVerification.model.js";
 import sessionModel from "../models/session.model.js";
@@ -10,7 +10,7 @@ import {
   generateAccessToken,
   generateRefreshToken,
 } from "../utils/signJwts.js";
-import { hashToken } from "../utils/hashJwts.js";
+import { hashToken, verifyTokenHash } from "../utils/hashJwts.js";
 
 /**
  * - Create an account
@@ -183,18 +183,128 @@ export const loginController = async (req, res) => {
     expiresAt,
   });
 
-  res.cookie('refresh-token', refreshToken, {
+  res.cookie("refresh-token", refreshToken, {
     httpOnly: true,
     secure: true,
-    sameSite: 'Strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000 // 7 Days
-  })
+    sameSite: "Strict",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 Days
+  });
 
   res.status(200).json({
     message: "User logged in successfully",
     accessToken,
-  })
-
+  });
 };
 
+/**
+ * - Token rotation (generate new refresh and access token)
+ * - API: POST /api/auth/refresh
+ */
 
+export const refreshTokenController = async (req, res) => {
+  const refreshToken = req.cookies["refresh-token"];
+
+  if (!refreshToken) {
+    throw new AppError("Refresh token is required", 401);
+  }
+
+  // Verify the Refresh Token
+  const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+
+  // Find the corresponding session.
+  const session = await sessionModel.findById(decoded.sid);
+
+  if (!session) {
+    throw new AppError("Session not found", 401);
+  }
+
+  if (session.isRevoked || session.expiresAt <= new Date()) {
+    throw new AppError("Session expired or revoked", 401);
+  }
+
+  // Verify stored token hash
+  const isTokenHashValid = verifyTokenHash(
+    refreshToken,
+    session.refreshTokenHash,
+  );
+
+  if (!isTokenHashValid) {
+    throw new AppError("Invalid Token", 401);
+  }
+
+  // Generate new tokens
+  const newRefreshToken = generateRefreshToken(decoded.sid, decoded.sub);
+  const newAccessToken = generateAccessToken(decoded.sid, decoded.sub);
+
+  const newRefreshTokenHash = hashToken(newRefreshToken);
+  session.refreshTokenHash = newRefreshTokenHash;
+  await session.save();
+
+  const newDecodedToken = jwt.decode(newRefreshToken);
+  const expiresAt = new Date(newDecodedToken.exp * 1000);
+
+  res.cookie("refresh-token", newRefreshToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "Strict",
+    maxAge: Math.max(0, expiresAt.getTime() - Date.now()), // 7 Days
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Token rotation successfull",
+    accessToken: newAccessToken,
+  });
+};
+
+/**
+ * - Logging user out securely
+ * - API: POST /api/auth/logout
+ */
+
+export const logoutController = async (req, res) => {
+  const refreshToken = req.cookies["refresh-token"];
+
+  if (!refreshToken) {
+    throw new AppError("Refresh token is missing", 401);
+  }
+
+  const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET); //userId = sub, sessionId = sid
+
+  const session = await sessionModel.findById(decoded.sid);
+
+  if (!session) {
+    throw new AppError("Session not found", 401);
+  }
+
+  if (session.user.toString() !== decoded.sub) {
+    throw new AppError("Invalid session ownership", 401);
+  }
+
+  const isTokenHashValid = verifyTokenHash(
+    refreshToken,
+    session.refreshTokenHash,
+  );
+
+  if (!isTokenHashValid) {
+    throw new AppError("Invalid refresh token hash", 401);
+  }
+
+  if (session.isRevoked || session.expiresAt <= new Date()) {
+    throw new AppError("Session expired or revoked", 401);
+  }
+
+  session.isRevoked = true;
+  await session.save();
+
+  res.clearCookie("refresh-token", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "Strict",
+  });
+  
+  return res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
+  });
+};
