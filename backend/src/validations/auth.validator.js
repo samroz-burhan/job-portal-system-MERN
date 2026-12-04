@@ -66,3 +66,52 @@ export const resendOtpSchema = z.object({
         .email("Please provide a valid email"),
 
 }).strict();
+
+// CHANGE PASSWORD VALIDATION
+export const changePasswordSchema = z.object({
+    currentPassword: z
+        .string()
+        .min(1, "Current password is required"),
+
+    newPassword: z
+        .string()
+        .min(8, "New password must be at least 8 characters")
+        .max(72, "Password cannot exceed 72 characters"),
+
+}).strict()
+.refine(
+    (data) => data.currentPassword !== data.newPassword,
+    {
+        message: "New password must be different from current password",
+        path: ["newPassword"],
+    }
+);
+
+// FORGOT PASSWORD VALIDATION
+export const forgotPasswordSchema = z.object({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .email("Please provide a valid email"),
+
+}).strict();
+
+// RESET PASSWORD VALIDATION
+export const resetPasswordSchema = z.object({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .email("Please provide a valid email"),
+
+    otp: z
+        .string()
+        .regex(/^\d{6}$/, "OTP must be exactly 6 digits"),
+
+    newPassword: z
+        .string()
+        .min(8, "New password must be at least 8 characters")
+        .max(72, "Password cannot exceed 72 characters"),
+
+}).strict();

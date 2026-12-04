@@ -302,9 +302,54 @@ export const logoutController = async (req, res) => {
     secure: true,
     sameSite: "Strict",
   });
-  
+
   return res.status(200).json({
     success: true,
     message: "Logged out successfully",
+  });
+};
+
+/**
+ * - Change user password
+ * - API: POST /api/auth/change-password
+ */
+
+export const changePasswordController = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const userId = req.user.sub;
+
+  const user = await userModel.findById(userId).select("+password");
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  const isPasswordValid = await user.comparePassword(currentPassword);
+
+  if (!isPasswordValid) {
+    throw new AppError("Invalid current password entered", 401);
+  }
+
+  user.password = newPassword;
+  await user.save();
+
+  //Revoke sessions with previous password
+  await sessionModel.updateMany(
+    {
+      user: userId,
+      isRevoked: false,
+    },
+    { $set: { isRevoked: true } },
+  );
+
+  res.clearCookie("refresh-token", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "Strict",
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Password changed successfully. Please log in again.",
   });
 };
