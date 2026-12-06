@@ -60,6 +60,12 @@ const userSchema = new mongoose.Schema({
       default: false,
     },
 
+    resetTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
     // PROFILE INFORMATION
     profile: {
       bio: {

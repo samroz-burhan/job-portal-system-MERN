@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import userModel from "../models/user.model.js";
-import emailVerificationModel from "../models/emailVerification.model.js";
+import otpModel from "../models/otp.model.js";
 import sessionModel from "../models/session.model.js";
 import AppError from "../utils/AppError.js";
 import sendVerificationOTP from "../utils/sendVerificationOtp.js";
@@ -65,7 +65,7 @@ export const verifyEmailController = async (req, res) => {
     throw new AppError("Email already verified", 400);
   }
 
-  const verification = await emailVerificationModel.findOne({
+  const verification = await otpModel.findOne({
     user: user._id,
   });
 
@@ -101,7 +101,7 @@ export const verifyEmailController = async (req, res) => {
   await user.save();
 
   //Delete OTP record
-  await emailVerificationModel.deleteOne({
+  await otpModel.deleteOne({
     _id: verification._id,
   });
 
@@ -364,21 +364,160 @@ export const forgotPasswordController = async (req, res) => {
   const { email } = req.body;
   const user = await userModel.findOne({ email });
 
-  if(user && user.isVerified) {
-    await sendPasswordResetOTP(user); 
+  if (user?.isVerified) {
+    await sendPasswordResetOTP(user);
   }
 
   res.status(200).json({
     success: true,
-    message: "A password reset OTP has been sent!"
-  })
-}
+    message:
+      "If an account exists with this email, a password reset code will be sent.",
+  });
+};
 
 /**
- * - Reset password (called after forgot password)
+ * - Verify and reset otp sent through forgot password (called after forgot password /forgot-password)
+ * - API: POST /api/auth/verify-reset-otp
+ */
+
+export const verifyResetOtpController = async (req, res) => {
+  const { email, otp } = req.body;
+
+  const user = await userModel.findOne({ email });
+
+  if (!user || !user.isVerified) {
+    throw new AppError("Invalid or expired OTP", 400);
+  }
+
+  // Find password-reset OTP
+  const otpRecord = await otpModel.findOne({
+    user: user._id,
+    purpose: "password-reset",
+  });
+
+  if (!otpRecord) {
+    throw new AppError("Invalid or expired OTP", 400);
+  }
+
+  // Check expiration
+  if (otpRecord.expiresAt <= new Date()) {
+    await otpRecord.deleteOne();
+    throw new AppError("OTP has expired", 400);
+  }
+
+  // Check maximum attempts
+  if (otpRecord.attempts >= 5) {
+    throw new AppError("Maximum OTP attempts exceeded", 429);
+  }
+
+  const isValidOTP = verifyOTP(otp, otpRecord.otpHash);
+
+  if (!isValidOTP) {
+    otpRecord.attempts += 1;
+    await otpRecord.save();
+    throw new AppError("Invalid OTP", 400);
+  }
+
+  await otpModel.deleteOne({
+    _id: otpRecord._id,
+  });
+
+  // Act as a prove for successfull reset
+  const resetToken = jwt.sign(
+    {
+      sub: user._id.toString(),
+      purpose: "password-reset",
+    },
+    process.env.RESET_TOKEN_SECRET,
+    {
+      expiresIn: "5m",
+    },
+  );
+
+  user.resetTokenHash = hashToken(resetToken);
+  await user.save();
+
+  return res.status(200).json({
+    success: true,
+    message: "OTP verified successfully",
+    resetToken,
+  });
+};
+
+/**
+ * - Reset password (called right after /verify-reset-otp )
  * - API: POST /api/auth/forgot-password
  */
 
 export const resetPasswordController = async (req, res) => {
+
+  const {newPassword, confirmPassword} = req.body;
+
+  // 1. Extract reset token
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    throw new AppError("Reset token is required", 401);
+  }
+
+  const resetToken = authHeader.split(" ")[1];
+
+  // 2. Verify JWT
+  let decoded = jwt.verify(resetToken, process.env.RESET_TOKEN_SECRET);
+  if (!decoded) {
+    throw new AppError("Invalid or expired reset token", 401);
+  }
   
-}
+  // 3. Check token purpose
+  if (decoded.purpose !== "password-reset") {
+    throw new AppError("Invalid reset token", 401);
+  }
+  
+  // 4. Validate passwords
+  if (!newPassword || !confirmPassword) {
+    throw new AppError("Both password fields are required", 400);
+  }
+
+  if (newPassword !== confirmPassword) {
+    throw new AppError("Passwords do not match", 400);
+  }
+
+  // 5. Find user
+  const user = await userModel.findById(decoded.sub).select("+resetTokenHash");
+
+  if (!user || !user.resetTokenHash) {
+    throw new AppError("Invalid or already used reset token", 401);
+  }
+
+  // 6. Verify reset token hash
+  const isTokenValid = verifyTokenHash(resetToken, user.resetTokenHash);
+
+  if (!isTokenValid) {
+    throw new AppError("Invalid reset token", 401);
+  }
+
+  // 7. Update password
+  user.password = newPassword;
+
+  // Make reset token unusable again
+  user.resetTokenHash = null;
+
+  await user.save();
+
+  // 8. Revoke previous sessions
+  await sessionModel.updateMany(
+    {
+      user: user._id,
+      isRevoked: false,
+    },
+    {
+      $set: { isRevoked: true },
+    },
+  );
+
+  // 9. Success response
+  return res.status(200).json({
+    success: true,
+    message: "Password reset successfully. Please log in again.",
+  });
+};

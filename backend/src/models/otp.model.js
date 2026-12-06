@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const emailVerificationSchema = new mongoose.Schema(
+const otpSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -23,18 +23,20 @@ const emailVerificationSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+
+    attempts: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Efficient lookup by user and OTP purpose
-emailVerificationSchema.index({ user: 1, purpose: 1 });
+otpSchema.index({ user: 1, purpose: 1 });
 
-const emailVerificationModel = mongoose.model(
-  "EmailVerification",
-  emailVerificationSchema
-);
+const otpModel = mongoose.model("OTP", otpSchema);
 
-export default emailVerificationModel;
+export default otpModel;

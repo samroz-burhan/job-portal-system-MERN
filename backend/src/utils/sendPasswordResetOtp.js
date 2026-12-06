@@ -1,4 +1,4 @@
-import emailVerificationModel from "../models/emailVerification.model.js";
+import otpModel from "../models/otp.model.js";
 import { generateOTP, hashOTP, getOTPHtml } from "./otp.js";
 import sendEmail from "../services/email.service.js";
 
@@ -7,13 +7,13 @@ async function sendPasswordResetOTP(user) {
   const otpHash = hashOTP(otp);
 
   // Remove previous password reset OTP
-  await emailVerificationModel.deleteMany({
+  await otpModel.deleteMany({
     user: user._id,
     purpose: "password-reset",
   });
 
   // Save new password reset OTP
-  await emailVerificationModel.create({
+  await otpModel.create({
     user: user._id,
     otpHash,
     purpose: "password-reset",
