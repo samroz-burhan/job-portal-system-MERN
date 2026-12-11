@@ -5,19 +5,18 @@ import { Link } from "react-router-dom";
 import {
   GraduationCap,
   BriefcaseBusiness,
-  ArrowRight,
   UserRound,
   Mail,
   Lock,
   Eye,
   EyeOff,
+  CircleCheck,
 } from "lucide-react";
 import "../index.css";
 
 function RegisterUserForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPasswords, setShowConfirmPassword] = useState(false);
-  // const [isPasswordMatched, setIsPasswordMatched] = useState(false);
   const [formData, setFormData] = useState({
     fullname: "",
     email: "",
@@ -27,18 +26,20 @@ function RegisterUserForm() {
     role: "",
   });
 
+  const isPasswordMatched = formData.password.length > 0 && formData.password === formData.confirmPassword;
+
   function handleRegisterFormSubmit(e) {
     e.preventDefault();
     console.log(formData);
   }
 
   function handleRegisterFormChange(e) {
-    const { name, value } = e.target;
-    
+    const { name, value, type, checked } = e.target;
+
     setFormData((prev) => ({
       ...prev,
-      [name]: value
-    }))
+      [name]: type === "checkbox" ? checked : value,
+    }));
   }
 
   function handleRoleSelect(role) {
@@ -70,6 +71,7 @@ function RegisterUserForm() {
             type="text"
             id="fullname"
             name="fullname"
+            value={formData.fullname}
             onChange={handleRegisterFormChange}
             required
           />
@@ -93,6 +95,7 @@ function RegisterUserForm() {
             type="email"
             id="email"
             name="email"
+            value={formData.email}
             onChange={handleRegisterFormChange}
             required
           />
@@ -131,6 +134,7 @@ function RegisterUserForm() {
             type={showPassword ? "text" : "password"}
             id="password"
             name="password"
+            value={formData.password}
             onChange={handleRegisterFormChange}
             required
           />
@@ -139,10 +143,17 @@ function RegisterUserForm() {
 
       {/* Confirm Password */}
       <div className="flex flex-col">
-        <label className="form-label" htmlFor="email">
+        <label className="form-label" htmlFor="confirmPassword">
           Confirm Password
         </label>
         <div className="relative">
+          {isPasswordMatched && (
+            <CircleCheck
+              size={17}
+              strokeWidth={2}
+              className="absolute right-10 top-1/2 -translate-y-1/2 text-green-600"
+            />
+          )}
           <Lock
             strokeWidth={1.8}
             size={16}
@@ -166,9 +177,10 @@ function RegisterUserForm() {
           <input
             className="form-input-field"
             placeholder="Retype your password"
-            type={showConfirmPasswords ? "password" : "text"}
+            type={showConfirmPasswords ? "text" : "password"}
             id="confirmPassword"
             name="confirmPassword"
+            value={formData.confirmPassword}
             onChange={handleRegisterFormChange}
             required
           />
@@ -224,11 +236,14 @@ function RegisterUserForm() {
 
       {/* Terms accepted */}
       <label className="flex text-sm gap-2">
-        <input 
+        <input
           id="termsAccepted"
           name="termsAccepted"
           onChange={handleRegisterFormChange}
-          className="w-4 accent-ember" type="checkbox" />
+          checked={formData.termsAccepted}
+          className="w-4 accent-ember"
+          type="checkbox"
+        />
         <span>
           I agree to the{" "}
           <a href="/terms" className="font-semibold md:hidden">
