@@ -1,4 +1,3 @@
-
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
 import "../index.css";
@@ -29,16 +28,14 @@ function VerificationCodeForm() {
   const seconds = timeLeft % 60;
   const formattedTime = `${minutes}:${String(seconds).padStart(2, "0")}`;
 
-
   function OtpInputChangeHandler(event, index) {
-
     const val = event.target.value;
 
     //Allow only numbers
-    if(!/^\d*$/.test(val)) return
+    if (!/^\d*$/.test(val)) return;
 
     //Allow only digits
-    if(val.length > 1) return
+    if (val.length > 1) return;
 
     const copyOTPFields = [...otpField];
     copyOTPFields[index] = val;
@@ -47,6 +44,16 @@ function VerificationCodeForm() {
     // Move focus to next input
     if (val && index < 5) {
       inputRefs.current[index + 1]?.focus();
+    }
+  }
+
+  function OtpBackspaceHandler(event, index) {
+    if (event.key === "Backspace") {
+      
+      // If current input is empty, move to previous input
+      if (!otpField[index] && index > 0) {
+        inputRefs.current[index - 1]?.focus();
+      }
     }
   }
 
@@ -71,15 +78,15 @@ function VerificationCodeForm() {
               inputMode="numeric"
               key={idx}
               value={val}
-              ref={(elem) => inputRefs.current[idx] = elem}
+              ref={(elem) => (inputRefs.current[idx] = elem)}
               onChange={(e) => OtpInputChangeHandler(e, idx)}
+              onKeyDown={(e) => OtpBackspaceHandler(e, idx)}
             />
           ))}
         </div>
 
         {/* OTP Countdown */}
         <div className="flex flex-col gap-4 mt-8">
-
           {/* Progress Bar */}
           <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
             <div
@@ -92,9 +99,7 @@ function VerificationCodeForm() {
           <div className="flex justify-between items-center text-sm">
             <p className="text-slate-500">
               Code expires in{" "}
-              <span className="font-semibold text-ink">
-                {formattedTime}
-              </span>
+              <span className="font-semibold text-ink">{formattedTime}</span>
             </p>
 
             <button
