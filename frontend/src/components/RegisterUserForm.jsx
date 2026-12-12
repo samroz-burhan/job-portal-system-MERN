@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   GraduationCap,
@@ -15,6 +15,9 @@ import {
 import "../index.css";
 
 function RegisterUserForm() {
+
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPasswords, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -30,7 +33,7 @@ function RegisterUserForm() {
 
   function handleRegisterFormSubmit(e) {
     e.preventDefault();
-    console.log(formData);
+    navigate("/register-otp");
   }
 
   function handleRegisterFormChange(e) {
@@ -66,7 +69,7 @@ function RegisterUserForm() {
             className=" absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
           />
           <input
-            className="form-input-field"
+            className="form-input-field px-10 py-3"
             placeholder="Samroz Burhan"
             type="text"
             id="fullname"
@@ -90,7 +93,7 @@ function RegisterUserForm() {
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
           />
           <input
-            className="form-input-field"
+            className="form-input-field px-10 py-3"
             placeholder="samroz@gmail.com"
             type="email"
             id="email"
@@ -129,7 +132,7 @@ function RegisterUserForm() {
             />
           )}
           <input
-            className="form-input-field"
+            className="form-input-field px-10 py-3"
             placeholder="Create a password"
             type={showPassword ? "text" : "password"}
             id="password"
@@ -175,7 +178,7 @@ function RegisterUserForm() {
             />
           )}
           <input
-            className="form-input-field"
+            className="form-input-field px-10 py-3"
             placeholder="Retype your password"
             type={showConfirmPasswords ? "text" : "password"}
             id="confirmPassword"

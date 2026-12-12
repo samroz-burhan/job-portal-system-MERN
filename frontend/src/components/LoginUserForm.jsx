@@ -53,7 +53,7 @@ function LoginUserForm() {
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
           />
           <input
-            className="form-input-field"
+            className="form-input-field px-10 py-3"
             placeholder="samroz@gmail.com"
             type="email"
             id="email"
@@ -93,7 +93,7 @@ function LoginUserForm() {
             />
           )}
           <input
-            className="form-input-field"
+            className="form-input-field px-10 py-3"
             placeholder="Create a password"
             type={showPassword ? "text" : "password"}
             id="password"

@@ -41,7 +41,7 @@
     border: 1px solid var(--color-slate-200);
     border-radius: 0.75rem;
     background-color: var(--color-white);
-    padding: 0.75rem 2.6rem;
+    /* padding: 0.75rem 2.6rem; */
     font-size: 0.875rem;
     color: var(--color-ink);
     outline: none;
@@ -105,7 +105,109 @@
     background-color: var(--color-ember);
     color: white;
   }
+
+
+
+  .register-submit-btn:hover {
+    background-color: var(--color-ink-hover);
+    transform: translateY(-1px);
+  }
+
+  .register-submit-btn:active {
+    transform: translateY(0);
+  }
+
+  .register-submit-btn:focus-visible,
+  .role-card:focus-visible {
+    outline: 3px solid rgb(238 106 60 / 20%);
+    outline-offset: 3px;
+  }
+
+  /* Checkbox */
+  .terms-checkbox {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid #9ca3af;
+    border-radius: 3px;
+    background: white;
+    cursor: pointer;
+    margin-top: 3px;
+    transition: all 150ms ease;
+  }
+
+  .terms-checkbox:checked {
+    background-color: var(--color-ember);
+    border-color: var(--color-ember);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 13px;
+  }
+
+  .terms-checkbox:focus-visible {
+    outline: 3px solid rgb(238 106 60 / 20%);
+    outline-offset: 2px;
+  }
+
+  /* Terms text */
+  .terms-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-slate-500);
+  }
+
+  /* Terms links */
+  .terms-link {
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-ember);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* Create Account */
+  .register-submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    background: var(--color-ink);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+
+  .register-submit-btn:hover {
+    background: var(--color-ink-hover);
+  }
+
+  .register-submit-btn:active {
+    transform: scale(0.99);
+  }
+
+  /* Sign In */
+  .signin-text {
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-slate-500);
+    margin-top: 2px;
+  }
+
+  .signin-link {
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
+
 
 * {
   font-family: var(--font-satoshi);
