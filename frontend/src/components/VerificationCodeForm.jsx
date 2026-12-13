@@ -5,6 +5,8 @@ import "../index.css";
 function VerificationCodeForm() {
   const [otpField, setOtpField] = useState(new Array(6).fill(""));
   const [timeLeft, setTimeLeft] = useState(600);
+  const [error, setError] = useState("");
+  
   const inputRefs = useRef([]);
 
   // Countdown Timer
@@ -49,9 +51,12 @@ function VerificationCodeForm() {
 
   function OtpBackspaceHandler(event, index) {
     if (event.key === "Backspace") {
-      
-      // If current input is empty, move to previous input
-      if (!otpField[index] && index > 0) {
+      if (otpField[index]) {
+        const copyOTPFields = [...otpField];
+
+        copyOTPFields[index] = "";
+        setOtpField(copyOTPFields);
+      } else if (index > 0) {
         inputRefs.current[index - 1]?.focus();
       }
     }
@@ -59,6 +64,20 @@ function VerificationCodeForm() {
 
   function submitOtpHandler(e) {
     e.preventDefault();
+
+    if (otpField.some((digit) => digit === "")) {
+      setError("Please enter your complete 6-digit verification code.");
+      return;
+    }
+
+    if (timeLeft === 0) {
+      setError("Your verification code has expired. Please request a new one.");
+      return;
+    }
+
+    const otp = otpField.join("");
+
+    console.log(otp);
   }
 
   return (
@@ -84,6 +103,10 @@ function VerificationCodeForm() {
             />
           ))}
         </div>
+
+        {error && (
+          <p className="text-red-500 text-sm mt-2 font-medium">{error}</p>
+        )}
 
         {/* OTP Countdown */}
         <div className="flex flex-col gap-4 mt-8">
