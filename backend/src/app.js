@@ -7,14 +7,17 @@ import AppError from "./utils/AppError.js";
 const app = express();
 
 //middlewares
+const corsOptions = {
+    origin: process.env.CORS_ORIGIN,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+}
+
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 app.use(cookieParser());
-const corsOptions = {
-    origin: process.env.CORS_ORIGIN,
-    credientials: true
-}
-app.use(cors(corsOptions));
 
 //------------------------------------------------------------------------------------
 

@@ -1,6 +1,9 @@
 /* eslint-disable no-unused-vars */
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { registerUser } from "../redux/features/auth/authThunk";
+import { ToastContainer, toast } from "react-toastify";
 
 import {
   GraduationCap,
@@ -15,13 +18,14 @@ import {
 import "../index.css";
 
 function RegisterUserForm() {
-
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { isLoading, validationError } = useSelector((state) => state.auth);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPasswords, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
-    fullname: "",
+    fullName: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -29,11 +33,29 @@ function RegisterUserForm() {
     role: "",
   });
 
-  const isPasswordMatched = formData.password.length > 0 && formData.password === formData.confirmPassword;
+  const isPasswordMatched =
+    formData.password.length > 0 &&
+    formData.password === formData.confirmPassword;
 
-  function handleRegisterFormSubmit(e) {
+  async function handleRegisterFormSubmit(e) {
     e.preventDefault();
-    navigate("/register-otp");
+    const { confirmPassword, ...rest } = formData;
+    const userData = { ...rest };
+
+    try {
+        await dispatch(registerUser(userData)).unwrap();
+        toast.success("Registration successful!");
+        navigate("/register-otp", {
+          state: { email: formData.email }
+        });
+
+    } catch (error) {
+        toast.error(
+            error?.errors?.[0]?.message ||
+            error?.message ||
+            "Registration failed!"
+        );
+    }
   }
 
   function handleRegisterFormChange(e) {
@@ -59,7 +81,7 @@ function RegisterUserForm() {
     >
       {/* Full Name */}
       <div className="flex flex-col">
-        <label className="form-label" htmlFor="fullname">
+        <label className="form-label" htmlFor="fullName">
           Full name
         </label>
         <div className="relative">
@@ -72,9 +94,9 @@ function RegisterUserForm() {
             className="form-input-field px-10 py-3"
             placeholder="Samroz Burhan"
             type="text"
-            id="fullname"
-            name="fullname"
-            value={formData.fullname}
+            id="fullName"
+            name="fullName"
+            value={formData.fullName}
             onChange={handleRegisterFormChange}
             required
           />
@@ -268,10 +290,13 @@ function RegisterUserForm() {
       {/* Submit Button */}
       <button
         type="submit"
+        disabled={isLoading}
         className="w-full bg-ink text-white py-3 font-semibold rounded-xl hover:bg-ink-hover cursor-pointer transition duration-150 ease-in-out"
       >
         Sign up
       </button>
+
+      
 
       <div className="flex justify-between gap-3">
         <p>Already have an account?</p>

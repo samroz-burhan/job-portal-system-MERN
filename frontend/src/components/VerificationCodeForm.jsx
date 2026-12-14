@@ -1,13 +1,20 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
-import "../index.css";
+import { toast } from "react-toastify"
+import { useDispatch } from "react-redux"
+import { useNavigate } from "react-router-dom"
 
-function VerificationCodeForm() {
+import "../index.css";
+import { verifyUser } from "../redux/features/auth/authThunk";
+
+function VerificationCodeForm({email}) {
   const [otpField, setOtpField] = useState(new Array(6).fill(""));
   const [timeLeft, setTimeLeft] = useState(600);
   const [error, setError] = useState("");
   
   const inputRefs = useRef([]);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   // Countdown Timer
   useEffect(() => {
@@ -62,7 +69,7 @@ function VerificationCodeForm() {
     }
   }
 
-  function submitOtpHandler(e) {
+  async function submitOtpHandler(e) {
     e.preventDefault();
 
     if (otpField.some((digit) => digit === "")) {
@@ -76,6 +83,19 @@ function VerificationCodeForm() {
     }
 
     const otp = otpField.join("");
+    try {
+        await dispatch(
+            verifyUser({ email, otp })
+        ).unwrap();
+
+        toast.success("Email verified successfully!");
+        navigate("/login")
+
+    } catch (error) {
+        toast.error(
+            error?.message || "Verification failed"
+        );
+    }
 
     console.log(otp);
   }
