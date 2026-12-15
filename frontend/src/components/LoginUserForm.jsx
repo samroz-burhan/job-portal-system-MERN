@@ -6,7 +6,7 @@ import { FaGoogle } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { toast } from "react-toastify";
-import { loginUser } from "../redux/features/auth/authThunk";
+import { getCurrentUser, loginUser } from "../redux/features/auth/authThunk";
 
 function LoginUserForm() {
   const dispatch = useDispatch();
@@ -25,19 +25,16 @@ function LoginUserForm() {
       return;
     }
     try {
-      await dispatch(
-        loginUser({ email: formData.email, password: formData.password }),
-      ).unwrap();
-      toast.success("User logged in successfully!");
+      await dispatch(loginUser({ email: formData.email, password: formData.password }),).unwrap();
       
-      navigate("/dashboard-user", {
-        state: { email: formData.email },
-      });
+      const result = await dispatch(getCurrentUser()).unwrap();
+      console.log(result);
 
+
+
+  
     } catch (error) {
-      toast.error(
-        error?.errors?.[0]?.message || error?.message || "Registration failed!",
-      );
+      toast.error(error?.errors?.[0]?.message || error?.message || "Registration failed!");
     }
     // console.log(formData);
   }
