@@ -63,7 +63,6 @@ const authSlice = createSlice({
 
       .addCase(loginUser.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.users = action.payload.user;
         state.accessToken = action.payload.accessToken;
         state.isAuthenticated = true;
       })

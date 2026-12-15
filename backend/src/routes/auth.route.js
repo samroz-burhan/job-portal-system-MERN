@@ -13,7 +13,8 @@ import {
   changePasswordController,
   forgotPasswordController,
   resetPasswordController,
-  verifyResetOtpController
+  verifyResetOtpController,
+  getCurrentUserController
 } from "../controllers/auth.controller.js";
 
 //Zod Schema Imports
@@ -61,5 +62,8 @@ authRouter.post("/verify-reset-otp", verifyResetOtpController);
 
 // Reset password API: /api/auth/reset-password
 authRouter.post("/reset-password", resetPasswordController);
+
+// Get Currently Authenticated User API: /api/auth/me
+authRouter.get("/me", authenticate, getCurrentUserController);
 
 export default authRouter;

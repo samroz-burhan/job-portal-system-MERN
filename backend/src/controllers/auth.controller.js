@@ -450,8 +450,7 @@ export const verifyResetOtpController = async (req, res) => {
  */
 
 export const resetPasswordController = async (req, res) => {
-
-  const {newPassword, confirmPassword} = req.body;
+  const { newPassword, confirmPassword } = req.body;
 
   // 1. Extract reset token
   const authHeader = req.headers.authorization;
@@ -467,12 +466,12 @@ export const resetPasswordController = async (req, res) => {
   if (!decoded) {
     throw new AppError("Invalid or expired reset token", 401);
   }
-  
+
   // 3. Check token purpose
   if (decoded.purpose !== "password-reset") {
     throw new AppError("Invalid reset token", 401);
   }
-  
+
   // 4. Validate passwords
   if (!newPassword || !confirmPassword) {
     throw new AppError("Both password fields are required", 400);
@@ -519,5 +518,23 @@ export const resetPasswordController = async (req, res) => {
   return res.status(200).json({
     success: true,
     message: "Password reset successfully. Please log in again.",
+  });
+};
+
+/**
+ * - Get Me (called right after /login ) to check if this is current user and give its data
+ * - API: POST /api/auth/me
+ */
+
+export const getCurrentUserController = async (req, res) => {
+  const userId = req.user.sub;
+  const user = await userModel.findById(userId);
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+  return res.status(200).json({
+    success: true,
+    message: "User retrieved successfully",
+    user: user.toPublicJSON(),
   });
 };
