@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { registerUser } from "../redux/features/auth/authThunk";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 
 import {
   GraduationCap,
@@ -20,7 +20,7 @@ import "../index.css";
 function RegisterUserForm() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { isLoading, validationError } = useSelector((state) => state.auth);
+  const { isLoading } = useSelector((state) => state.auth);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPasswords, setShowConfirmPassword] = useState(false);
@@ -293,7 +293,7 @@ function RegisterUserForm() {
         disabled={isLoading}
         className="w-full bg-ink text-white py-3 font-semibold rounded-xl hover:bg-ink-hover cursor-pointer transition duration-150 ease-in-out"
       >
-        Sign up
+        {isLoading ? "Registering .." : "Signup"} 
       </button>
 
       

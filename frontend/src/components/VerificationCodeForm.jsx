@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify"
-import { useDispatch } from "react-redux"
+import { useDispatch, useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
 
 import "../index.css";
@@ -15,6 +15,7 @@ function VerificationCodeForm({email}) {
   const inputRefs = useRef([]);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { isLoading } = useSelector((state) => state.auth)
 
   // Countdown Timer
   useEffect(() => {
@@ -96,8 +97,6 @@ function VerificationCodeForm({email}) {
             error?.message || "Verification failed"
         );
     }
-
-    console.log(otp);
   }
 
   return (
@@ -160,7 +159,7 @@ function VerificationCodeForm({email}) {
           onClick={submitOtpHandler}
           className="w-full mt-10 bg-ink text-white py-4 font-semibold rounded-xl hover:bg-ink-hover cursor-pointer transition duration-150 ease-in-out"
         >
-          Verify and continue
+          { isLoading ? "Verifing ..." : "Verify and continue" }
         </button>
       </div>
     </form>

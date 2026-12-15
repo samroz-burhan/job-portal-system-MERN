@@ -1,30 +1,53 @@
 /* eslint-disable no-unused-vars */
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { FaGoogle } from "react-icons/fa";
-
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import "../index.css";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { FaGoogle } from "react-icons/fa";
+import { useDispatch } from "react-redux";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { toast } from "react-toastify";
+import { loginUser } from "../redux/features/auth/authThunk";
 
 function LoginUserForm() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
-    password: ""
-  })
+    password: "",
+  });
 
-  function handleLoginFormSubmit(e) {
+  async function handleLoginFormSubmit(e) {
     e.preventDefault();
-    console.log(formData)
+
+    if (!formData.email || !formData.password) {
+      return;
+    }
+    try {
+      await dispatch(
+        loginUser({ email: formData.email, password: formData.password }),
+      ).unwrap();
+      toast.success("User logged in successfully!");
+      
+      navigate("/dashboard-user", {
+        state: { email: formData.email },
+      });
+
+    } catch (error) {
+      toast.error(
+        error?.errors?.[0]?.message || error?.message || "Registration failed!",
+      );
+    }
+    // console.log(formData);
   }
 
   function handleLoginFormChange(e) {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: value
-    }))
+      [name]: value,
+    }));
   }
 
   return (
@@ -32,13 +55,12 @@ function LoginUserForm() {
       className="mt-10 flex flex-col gap-7"
       onSubmit={handleLoginFormSubmit}
     >
-
-      <div className="flex flex-col items-center gap-8" >
-        <button className="flex items-center justify-center gap-3 w-full border-2 border-slate-200 bg-none text-ink py-3 font-medium rounded-xl hover:bg-slate-50 cursor-pointer transition duration-150 ease-in-out" >
+      <div className="flex flex-col items-center gap-8">
+        <button className="flex items-center justify-center gap-3 w-full border-2 border-slate-200 bg-none text-ink py-3 font-medium rounded-xl hover:bg-slate-50 cursor-pointer transition duration-150 ease-in-out">
           <FaGoogle /> Continue with Google
         </button>
 
-        <p className="text-sm text-slate-400" >or sign in with email</p>
+        <p className="text-sm text-slate-400">or sign in with email</p>
       </div>
 
       {/* Email */}
@@ -69,7 +91,15 @@ function LoginUserForm() {
       <div className="flex flex-col">
         <label className="form-label flex justify-between" htmlFor="email">
           Password
-          <span><a className="text-slate-400 hover:text-ink font-normal hover:underline hover:decoration-ink hover:decoration-[0.5] transition duration-150 ease-in" href="/"> Forgot Password</a></span>
+          <span>
+            <a
+              className="text-slate-400 hover:text-ink font-normal hover:underline hover:decoration-ink hover:decoration-[0.5] transition duration-150 ease-in"
+              href="/"
+            >
+              {" "}
+              Forgot Password
+            </a>
+          </span>
         </label>
         <div className="relative">
           <Lock
