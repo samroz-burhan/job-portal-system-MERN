@@ -6,7 +6,7 @@ import { FaGoogle } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { toast } from "react-toastify";
-import { getCurrentUser, loginUser } from "../redux/features/auth/authThunk";
+import { getCurrentUser, loginUser } from "../../../redux/features/auth/authThunk";
 
 function LoginUserForm() {
   const dispatch = useDispatch();
@@ -25,16 +25,24 @@ function LoginUserForm() {
       return;
     }
     try {
-      await dispatch(loginUser({ email: formData.email, password: formData.password }),).unwrap();
-      
+      await dispatch(
+        loginUser({ email: formData.email, password: formData.password }),
+      ).unwrap();
+
       const result = await dispatch(getCurrentUser()).unwrap();
-      console.log(result);
+      const user = result.user;
 
-
-
-  
+      if (user.role === "student") {
+        navigate("/student/dashboard", { replace: true });
+      } else if (user.role === "recruiter") {
+        navigate("/recruiter/dashboard", { replace: true });
+      } else {
+        toast.error("Invalid user role.");
+      }
     } catch (error) {
-      toast.error(error?.errors?.[0]?.message || error?.message || "Registration failed!");
+      toast.error(
+        error?.errors?.[0]?.message || error?.message || "Login failed!",
+      );
     }
     // console.log(formData);
   }

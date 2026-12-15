@@ -1,14 +1,18 @@
-/* eslint-disable no-unused-vars */
-import { useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 
-function ProtectedRoutes() {
+function ProtectedRoutes({ allowedRoles }) {
 
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { user, isAuthenticated } = useSelector(
+    (state) => state.auth
+  );
 
-  if(!isAuthenticated) {
-    return <Navigate to="/login" replace />
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to="/login" replace />;
   }
 
   return <Outlet />;

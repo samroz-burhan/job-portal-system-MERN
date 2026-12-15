@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { registerUser } from "../redux/features/auth/authThunk";
+import { registerUser } from "../../../redux/features/auth/authThunk";
 import { toast } from "react-toastify";
 
 import {

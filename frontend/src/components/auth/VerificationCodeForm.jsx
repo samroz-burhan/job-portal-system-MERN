@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
 
 import "../index.css";
-import { verifyUser } from "../redux/features/auth/authThunk";
+import { verifyUser } from "../../redux/features/auth/authThunk";
 
 function VerificationCodeForm({email}) {
   const [otpField, setOtpField] = useState(new Array(6).fill(""));
