@@ -4,7 +4,7 @@ import { toast } from "react-toastify"
 import { useDispatch, useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
 
-import "../index.css";
+import "../../index.css";
 import { verifyUser } from "../../redux/features/auth/authThunk";
 
 function VerificationCodeForm({email}) {

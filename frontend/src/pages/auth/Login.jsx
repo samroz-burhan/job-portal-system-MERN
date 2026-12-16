@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React from 'react'
-import LoginUserForm from '../../components/LoginUserForm'
+import LoginUserForm from '../../components/auth/LoginUserForm'
 
 function Login() {
   return (

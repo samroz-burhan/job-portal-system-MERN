@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import VerificationCodeForm from "../../components/VerificationCodeForm";
+import VerificationCodeForm from "../../components/auth/VerificationCodeForm";
 
 function VerifyOTP() {
 

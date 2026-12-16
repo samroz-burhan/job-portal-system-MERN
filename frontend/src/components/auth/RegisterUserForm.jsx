@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { registerUser } from "../../../redux/features/auth/authThunk";
+import { registerUser } from "../../redux/features/auth/authThunk";
 import { toast } from "react-toastify";
 
 import {
@@ -15,7 +15,7 @@ import {
   EyeOff,
   CircleCheck,
 } from "lucide-react";
-import "../index.css";
+import "../../index.css";
 
 function RegisterUserForm() {
   const navigate = useNavigate();
@@ -302,7 +302,7 @@ function RegisterUserForm() {
         <p>Already have an account?</p>
         <Link
           className="hover:text-ember font-semibold hover:underline hover:decoration-ember hover:underline-offset-4 hover:decoration-2 transition duration-150 ease-in"
-          to="/"
+          to="/login"
         >
           Sign in
         </Link>

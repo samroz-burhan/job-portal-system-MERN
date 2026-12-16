@@ -1,12 +1,12 @@
 /* eslint-disable no-unused-vars */
-import "../index.css";
+import "../../index.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaGoogle } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { toast } from "react-toastify";
-import { getCurrentUser, loginUser } from "../../../redux/features/auth/authThunk";
+import { getCurrentUser, loginUser } from "../../redux/features/auth/authThunk";
 
 function LoginUserForm() {
   const dispatch = useDispatch();

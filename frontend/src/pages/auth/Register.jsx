@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React from 'react'
-import RegisterUserForm from '../../components/RegisterUserForm'
+import RegisterUserForm from '../../components/auth/RegisterUserForm'
 
 function Register() {
   return (

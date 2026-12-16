@@ -5,8 +5,8 @@ import { createBrowserRouter } from "react-router-dom";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import VerifyOTP from "../pages/auth/VerifyOTP";
-import StudentDashboard from "../pages/dashboard/StudentDashboard";
-import RecruiterDashboard from "../pages/dashboard/RecruiterDashboard";
+// import StudentDashboard from "../pages/dashboard/student/StudentDashboard";
+import RecruiterDashboard from "../pages/dashboard/recruiter/RecruiterDashboard";
 
 // Protection
 import ProtectedRoutes from "../components/ProtectedRoutes/ProtectedRoutes";
@@ -28,24 +28,28 @@ const router = createBrowserRouter([
   {
     path: "/register-otp",
     element: <VerifyOTP />,
+  },{
+    path: "student/dashboard",
+    element: <StudentLayout />
   },
 
-  // Student routes
-  {
-    element: <ProtectedRoutes allowedRoles={["student"]} />,
-    children: [
-      {
-        path: "/student",
-        element: <StudentLayout />,
-        children: [
-          {
-            path: "dashboard",
-            element: <StudentDashboard />,
-          },
-        ],
-      },
-    ],
-  },
+
+  // // Student routes
+  // {
+  //   element: <ProtectedRoutes allowedRoles={["student"]} />,
+  //   children: [
+  //     {
+  //       path: "/student",
+  //       element: <StudentLayout />,
+  //       children: [
+  //         {
+  //           path: "dashboard",
+  //           element: <StudentDashboard />,
+  //         },
+  //       ],
+  //     },
+  //   ],
+  // },
 
   // Recruiter routes
   {
